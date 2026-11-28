@@ -31,7 +31,7 @@ default_args = {
     'depends_on_past': False,
     'retries': 2,
     'retry_delay': timedelta(minutes=5),
-    'start_date': datetime(2026, 11, 20),
+    'start_date': datetime(2026, 11, 26),
 }
 
 # Интервал запуска DAG
@@ -40,7 +40,7 @@ schedule_interval = '0 08 * * *'
 
 # создание DAG с автоматической отправки ежедневного отчета в телеграм
 @dag(default_args=default_args, schedule_interval=schedule_interval, catchup=False)
-def daily_report_egorova():
+def daily_feed_report_egorova():
     
     @task()
     def send_daily_report():
@@ -84,6 +84,9 @@ def daily_report_egorova():
         ctr_prev = prev_day_metrics['ctr']
 
         def calc_pct_diff(curr, prev):
+            curr = float(curr)
+            prev = float(prev)
+            
             return (curr - prev) / prev * 100 if prev != 0 else 0.0
         
         report_text = dedent(f"""
@@ -185,4 +188,4 @@ def daily_report_egorova():
         
     send_daily_report()
             
-daily_report_egorova = daily_report_egorova()
+daily_feed_report_egorova = daily_feed_report_egorova()
